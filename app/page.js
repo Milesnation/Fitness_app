@@ -16,14 +16,22 @@ export default function Home() {
   const [showForm, setShowForm] = useState(false)
   const [newHabit, setNewHabit] = useState('')
   const [today, setToday] = useState(0)
+  const [theme, setTheme] = useState('light')
 
   useEffect(() => {
     const saved = localStorage.getItem('habitly-habits')
     if (saved) setHabits(JSON.parse(saved))
+    const savedTheme = localStorage.getItem('habitly-theme')
+    const preferredTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+    setTheme(savedTheme || preferredTheme)
     setToday((new Date().getDay() + 6) % 7)
     setLoaded(true)
   }, [])
   useEffect(() => { if (loaded) localStorage.setItem('habitly-habits', JSON.stringify(habits)) }, [habits, loaded])
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    if (loaded) localStorage.setItem('habitly-theme', theme)
+  }, [theme, loaded])
 
   const completed = habits.filter(h => h.days[today]).length
   const progress = habits.length ? Math.round((completed / habits.length) * 100) : 0
@@ -40,10 +48,19 @@ export default function Home() {
     setNewHabit(''); setShowForm(false)
   }
   function deleteHabit(id) { setHabits(items => items.filter(h => h.id !== id)) }
+  function toggleTheme() { setTheme(current => current === 'dark' ? 'light' : 'dark') }
 
   return (
     <main>
-      <nav><div className="brand"><span className="brand-mark">h</span>habitly</div><button className="avatar" aria-label="Profile">M</button></nav>
+      <nav>
+        <div className="brand"><span className="brand-mark">h</span>habitly</div>
+        <div className="nav-actions">
+          <button className="theme-toggle" onClick={toggleTheme} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}>
+            <span aria-hidden="true">{theme === 'dark' ? '☀' : '☾'}</span>
+          </button>
+          <button className="avatar" aria-label="Profile">M</button>
+        </div>
+      </nav>
       <section className="welcome">
         <div><p className="eyebrow">{fullDays[today]}, your daily reset</p><h1>Good morning, Miles <span>✦</span></h1><p className="subhead">Small steps, done consistently.</p></div>
         <div className="date-card"><span>Today</span><strong>Nov 1</strong><small>Saturday</small></div>
